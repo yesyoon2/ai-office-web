@@ -429,16 +429,14 @@ function renderGroup(item) {
 
 function renderMeetingBanner(items) {
   const banner = $('#meeting-banner');
-  const last = items[items.length - 1];
-  if (!last || !(last.meeting_id && last.max_turns > 1)) {
+  const meeting = [...items].reverse().find((item) => item.meeting_id && item.max_turns > 1);
+  if (!meeting || meeting.status !== 'pending') {
     banner.hidden = true;
     return;
   }
-  const lane = laneOf(last.source);
+  const lane = laneOf(meeting.source);
   banner.hidden = false;
-  banner.textContent = last.status === 'pending'
-    ? `🤝 자동 회의 ${last.turn_index}/${last.max_turns} 진행 중 · ${laneName(lane)} 차례`
-    : `🤝 자동 회의 ${last.turn_index}/${last.max_turns} · 마지막 답변이 도착했어요`;
+  banner.textContent = `🤝 자동 회의 ${meeting.turn_index}/${meeting.max_turns} 진행 중 · ${laneName(lane)} 차례`;
 }
 
 function renderRoom(items) {
